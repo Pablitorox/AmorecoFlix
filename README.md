@@ -56,7 +56,26 @@ Nomi riconosciuti:
 
 Il disco può essere in exFAT o NTFS, come lo legge già la TV.
 
-## 2. Scarica locandine, trame e miniature (PC)
+## 2. Scarica locandine, trame e miniature
+
+### Con la finestra (Mac, senza Terminale)
+
+1. Installa **Python** da [python.org](https://www.python.org/downloads/macos/), poi apri
+   Applicazioni > Python 3.x e fai doppio clic su **Install Certificates.command**.
+2. Crea l'app con `python3 strumenti/crea_app_mac.py` (oppure usa lo zip già pronto
+   `Prepara-disco-AmorecoFlix-Mac.zip`), estrai lo zip con doppio clic e sposta
+   **Prepara disco AmorecoFlix** in Applicazioni.
+3. Al primo avvio macOS la blocca perché non è firmata: Impostazioni di Sistema >
+   Privacy e sicurezza > **Apri comunque**. Se dice che l'app "è danneggiata", nel
+   Terminale una volta sola: `xattr -cr "/Applications/Prepara disco AmorecoFlix.app"`.
+4. Nella finestra: **Scegli…** la cartella AmorecoFlix dell'SSD, incolla la chiave TMDB,
+   **Salva**, poi **Prepara tutto**. Il pulsante **Installa** accanto a Pillow lo
+   installa da solo; **Correggi un titolo…** sistema un film o una serie riconosciuti
+   male incollando il link della pagina TMDB giusta.
+
+La finestra funziona anche su Windows e Linux: `python strumenti/amorecoflix_gui.py`.
+
+### Da riga di comando
 
 Serve:
 

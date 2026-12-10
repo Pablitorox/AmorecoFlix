@@ -571,7 +571,7 @@ def miniatura_film(src: Path, dest: Path, e_sfondo):
     bg.save(dest, 'JPEG', quality=88)
 
 
-def cmd_copertine(radice: Path, tmdb: Tmdb, forza=False):
+def cmd_copertine(radice: Path, tmdb: Tmdb, forza=False, solo=None):
     thumbs = radice / 'thumbs'
     thumbs.mkdir(exist_ok=True)
     tmp = radice / 'meta' / '_tmp'
@@ -581,6 +581,20 @@ def cmd_copertine(radice: Path, tmdb: Tmdb, forza=False):
         stampa('Per averle: pip install pillow', 'giallo')
     ok = salt = 0
     elenco = titoli(radice)
+    # stessi id dei metadati: una correzione in ids.json vale anche per le copertine
+    tit = (leggi_json(radice / 'meta' / 'biblioteca.json') or {}).get('titulos') or {}
+    ids = leggi_json(radice / 'meta' / 'ids.json') or {}
+
+    def id_noto(chiave):
+        return ids.get(chiave) or (tit.get(chiave) or {}).get('tmdb')
+
+    def con_id(percorso, chiave, cerca):
+        i = id_noto(chiave)
+        if i:
+            d = tmdb.get(percorso + str(i)) or {}
+            if d.get('poster_path'):
+                return {'id': int(i), 'poster_path': d['poster_path'], 'title': d.get('title') or d.get('name')}
+        return cerca()
 
     # nomi di cartelle di stagione usati da piu' serie (es. "Season 01"): la copertina
     # e' cercata per nome, quindi in quel caso non si puo' assegnare a una sola serie
@@ -591,8 +605,10 @@ def cmd_copertine(radice: Path, tmdb: Tmdb, forza=False):
                 conteggio[d.name.lower()] = conteggio.get(d.name.lower(), 0) + 1
 
     for chiave, tipo, p in elenco:
+        if solo and solo.lower() not in chiave.lower():
+            continue
         if tipo in ('serie', 'anime'):
-            h = tmdb.cerca_serie(p.name, serve_poster=True)
+            h = con_id('/tv/', chiave, lambda: tmdb.cerca_serie(p.name, serve_poster=True))
             if not h:
                 stampa(f'  ? nessuna locandina: {chiave}', 'giallo')
                 continue
@@ -625,15 +641,16 @@ def cmd_copertine(radice: Path, tmdb: Tmdb, forza=False):
                 ok += 1
                 stampa(f'    OK {d.name}  ->  STAGIONE {num}', 'verde')
         elif tipo == 'saga':
-            h = tmdb.cerca_saga(p.name, serve_poster=True)
+            h = con_id('/collection/', chiave, lambda: tmdb.cerca_saga(p.name, serve_poster=True))
             dest = thumbs / (p.name + '.jpg')
             if h and (forza or not dest.exists()) and tmdb.immagine(h['poster_path'], 'w500', dest):
                 ok += 1
                 stampa(f'  OK {p.name}', 'verde')
+            filmes = (tit.get(chiave) or {}).get('filmes') or {}
             for v in video_sotto(p):
-                ok += copertina_film(tmdb, v, thumbs, tmp, True, forza)
+                ok += copertina_film(tmdb, v, thumbs, tmp, True, forza, (filmes.get(v.name) or {}).get('tmdb'))
         else:
-            ok += copertina_film(tmdb, p, thumbs, tmp, False, forza)
+            ok += copertina_film(tmdb, p, thumbs, tmp, False, forza, id_noto(chiave))
     shutil.rmtree(tmp, ignore_errors=True)
     stampa(f'\ncopertine: {ok} create', 'verde')
     if salt:
@@ -641,12 +658,14 @@ def cmd_copertine(radice: Path, tmdb: Tmdb, forza=False):
         stampa('Rinominale come "Nome serie - Stagione 1" per averla.', 'giallo')
 
 
-def copertina_film(tmdb, video: Path, thumbs: Path, tmp: Path, in_saga, forza):
+def copertina_film(tmdb, video: Path, thumbs: Path, tmp: Path, in_saga, forza, fid=None):
     """Miniatura 16:9 del film (sostituisce il fotogramma del video)."""
     dest = thumbs / (video.name + '.jpg')
     if dest.exists() and not forza:
         return 0
-    h = tmdb.cerca_film(video.name, serve_poster=True)
+    h = (tmdb.get(f'/movie/{fid}') if fid else None) or tmdb.cerca_film(video.name, serve_poster=True)
+    if h and not h.get('poster_path'):
+        h = None
     if not h:
         stampa(f'  ? nessuna corrispondenza: {video.name}', 'giallo')
         return 0
@@ -762,16 +781,17 @@ def cmd_sottotitoli(radice: Path, applica=False):
             piano.append((s, subs / nome))
     if not piano:
         stampa('Nessun sottotitolo da sistemare.')
-        return
+        return 0
     for src, dest in piano:
         stampa(f'  {src.relative_to(radice)}  ->  subs/{dest.name}')
     if not applica:
         stampa(f'\nSimulazione: {len(piano)} sottotitoli. Aggiungi --applica per spostarli davvero.', 'giallo')
-        return
+        return len(piano)
     subs.mkdir(exist_ok=True)
     for src, dest in piano:
         shutil.move(str(src), str(dest))
     stampa(f'\n{len(piano)} sottotitoli spostati in subs/', 'verde')
+    return len(piano)
 
 
 # ============================== controllo compatibilita' ==============================
