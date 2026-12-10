@@ -46,7 +46,7 @@ var Meta = (function () {
                 console.log('[meta] biblioteca.json:', Object.keys(data).length, 'titulos');
             } catch (e) { console.warn('[meta] json invalido:', e && e.message); data = data || {}; }
             Library.changed('meta');
-        }, function () { console.log('[meta] biblioteca.json ausente (rode metadados.ps1 no PC)'); data = data || {}; });
+        }, function () { console.log('[meta] biblioteca.json assente (usa strumenti/prepara_disco.py sul PC)'); data = data || {}; });
     }
 
     function title(key) { return (data && data[key]) || null; }
@@ -72,6 +72,13 @@ var Meta = (function () {
              backdrop: backdrop, poster: poster, ready: function () { return data !== null; } };
 })();
 
+
+/* [cartella sul disco, tipo]. Una cartella che non esiste viene saltata. */
+var CATEGORIES = [
+    ['Serie', 'serie'], ['Series', 'serie'],
+    ['Anime', 'anime'], ['Animes', 'anime'],
+    ['Film', 'filme'], ['Filmes', 'filme']
+];
 
 var Library = (function () {
 
@@ -206,20 +213,22 @@ var Library = (function () {
             });
         }
 
-        ['Series', 'Animes', 'Filmes'].forEach(function (cat) {
+        // cartelle di categoria: nomi italiani (Serie, Anime, Film) o originali
+        CATEGORIES.forEach(function (c) {
+            var cat = c[0], isFilm = c[1] === 'filme';
             pending++;
             enqueue(function (next) {
                 list(base + '/' + cat, function (entries) {
                     entries.forEach(function (en) {
                         var key = cat + '/' + en.name;
-                        if (cat === 'Filmes' && !en.isDir) {
+                        if (isFilm && !en.isDir) {
                             out.push({ key: key, kind: 'filme', name: en.name, path: en.file.fullPath,
                                        seasons: [{ num: 0, name: '', path: base + '/' + cat,
                                                    eps: [{ name: en.name, path: en.file.fullPath, mod: en.mod || 0, s: 0, e: null }] }] });
                             return;
                         }
                         if (!en.isDir) { return; }
-                        var t = { key: key, kind: cat === 'Filmes' ? 'colecao' : (cat === 'Animes' ? 'anime' : 'serie'),
+                        var t = { key: key, kind: isFilm ? 'colecao' : c[1],
                                   name: en.name, path: en.file.fullPath, seasons: [] };
                         out.push(t);
                         pending++;
@@ -303,12 +312,12 @@ var Library = (function () {
         if (t && t.kind === 'filme') { return displayName(t); }
         var m = t && ep.e != null ? Meta.episode(t.key, ep.s, ep.e) : null;
         if (m && m.titulo) { return m.titulo; }
-        return ep.e != null ? 'Episódio ' + ep.e : UI.cleanName(ep.name);
+        return ep.e != null ? 'Episodio ' + ep.e : UI.cleanName(ep.name);
     }
     /* "T1 E7" */
     function epCode(ep) {
         if (!ep || ep.e == null) { return ''; }
-        return (ep.s ? 'T' + ep.s + ' ' : '') + 'E' + ep.e;
+        return (ep.s ? 'S' + ep.s + ' ' : '') + 'E' + ep.e;
     }
     /* duracao (ms) conhecida: progresso, cache de miniatura ou TMDB */
     function epDuration(t, ep) {

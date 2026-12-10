@@ -45,7 +45,7 @@ var Folders = (function () {
         if (parts.length === 1) {                                   // Series / Animes / Filmes
             var n = Library.all().filter(function (t) { return t.key.indexOf(rel + '/') === 0; }).length;
             o.over = entry.name;
-            o.sub = n ? n + (n === 1 ? ' título' : ' títulos') : '';
+            o.sub = n ? n + (n === 1 ? ' titolo' : ' titoli') : '';
         } else {
             var key = parts[0] + '/' + parts[1], t = Library.get(key);
             var eps = epsUnder(full), seen = doneCount(eps), cur = inProgress(eps);
@@ -55,16 +55,16 @@ var Folders = (function () {
             if (parts.length === 2) {                              // pasta do titulo
                 o.over = t ? Library.displayName(t) : entry.name;
                 var ns = t ? Library.seasonsOf(t).length : 0;
-                o.sub = t && t.kind === 'colecao' ? eps.length + ' filmes'
-                      : ns > 1 ? ns + ' temporadas' : eps.length + ' episódios';
+                o.sub = t && t.kind === 'colecao' ? eps.length + ' film'
+                      : ns > 1 ? ns + ' stagioni' : eps.length + ' episodi';
             } else {                                                // temporada
                 var num = seasonNumber(entry.name);
-                o.band = num ? num + 'ª TEMPORADA' : entry.name;
-                o.sub = eps.length + (eps.length === 1 ? ' episódio' : ' episódios');
+                o.band = num ? 'STAGIONE ' + num : entry.name;
+                o.sub = eps.length + (eps.length === 1 ? ' episodio' : ' episodi');
             }
-            if (eps.length && seen === eps.length) { o.check = true; o.cls += ' is-done'; o.sub += ' · assistida'; }
-            else if (cur) { o.sub += ' · em andamento (' + (cur.e != null ? 'E' + cur.e : UI.cleanName(cur.name)) + ')'; }
-            else if (seen) { o.sub += ' · ' + seen + ' vistos'; }
+            if (eps.length && seen === eps.length) { o.check = true; o.cls += ' is-done'; o.sub += ' · vista'; }
+            else if (cur) { o.sub += ' · in corso (' + (cur.e != null ? 'E' + cur.e : UI.cleanName(cur.name)) + ')'; }
+            else if (seen) { o.sub += ' · ' + seen + ' visti'; }
         }
         o.onClick = function () { onEntryActivate(i); };
         var c = card16(o);
@@ -89,10 +89,10 @@ var Folders = (function () {
         else if (t && ep) { durMs = Library.epDuration(t, ep); }
 
         var pct = null, sub;
-        if (rec && rec.done) { sub = 'Assistido'; pct = 100; }
+        if (rec && rec.done) { sub = 'Visto'; pct = 100; }
         else if (rec && rec.position > 3000 && UI.validDur(rec.duration)) {
             pct = rec.position / rec.duration * 100;
-            sub = 'Continuar · ' + fmtMinutes(rec.duration - rec.position) + ' restantes';
+            sub = 'Continua · ' + fmtMinutes(rec.duration - rec.position) + ' rimanenti';
         } else { sub = durMs ? fmtMinutes(durMs) : (entry.size ? fmtSize(entry.size) : ''); }
 
         var code = ep ? Library.epCode(ep) : UI.epLabel(entry.name);
@@ -127,7 +127,7 @@ var Folders = (function () {
         el.list.innerHTML = '';
         scrollGrid.reset();
         if (!entries.length) {
-            el.list.innerHTML = '<li class="fl-empty">' + (App.currentDir ? 'Pasta vazia.' : 'Nenhum HD conectado.') + '</li>';
+            el.list.innerHTML = '<li class="fl-empty">' + (App.currentDir ? 'Cartella vuota.' : 'Nessun disco collegato.') + '</li>';
         }
         var focusIdx = 0;
         entries.forEach(function (e, i) {

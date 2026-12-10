@@ -28,7 +28,7 @@ function screenKeys(code, onBack) {
 
 /* rotulo do tipo de titulo */
 function kindLabel(t) {
-    return { serie: 'Série', anime: 'Anime', filme: 'Filme', colecao: 'Coleção' }[t && t.kind] || '';
+    return { serie: 'Serie', anime: 'Anime', filme: 'Film', colecao: 'Saga' }[t && t.kind] || '';
 }
 
 
@@ -137,10 +137,10 @@ var Options = (function () {
 var NoHD = (function () {
     var scr = document.getElementById('screen-nohd');
     var TEXT = {
-        hd:    { t: 'Conecte o HD',
-                 p: 'O AmorecoFlix procura a pasta <b>AmorecoFlix</b> no HD USB. Conecte o HD em qualquer porta da TV — a biblioteca aparece sozinha, com o seu progresso.' },
-        pasta: { t: 'Falta a pasta AmorecoFlix',
-                 p: 'O HD foi encontrado, mas não tem a pasta <b>AmorecoFlix</b> na raiz. Crie a pasta no PC (ou use o Importador) e procure de novo.' }
+        hd:    { t: 'Collega il disco',
+                 p: 'AmorecoFlix cerca la cartella <b>AmorecoFlix</b> sul disco USB. Collega il disco a una porta qualsiasi della TV: la libreria compare da sola, con i tuoi progressi.' },
+        pasta: { t: 'Manca la cartella AmorecoFlix',
+                 p: 'Il disco è stato trovato, ma non ha la cartella <b>AmorecoFlix</b> nella radice. Creala dal PC e cerca di nuovo.' }
     };
 
     function fill(reason) {
@@ -153,7 +153,7 @@ var NoHD = (function () {
 
     function show(reason) {
         fill(reason);
-        if (isPlayerActive()) { pending = true; UI.toast('O HD foi desconectado.'); return; }
+        if (isPlayerActive()) { pending = true; UI.toast('Il disco è stato scollegato.'); return; }
         if (Screens.current() !== 'nohd') { Screens.reset('nohd', { reason: reason }); }
     }
     function hide() {
