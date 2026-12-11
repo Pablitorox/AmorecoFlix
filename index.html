@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="it">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=1920, height=1080, user-scalable=no">
@@ -11,10 +11,10 @@
     <!-- ================= BARRA DO TOPO (Inicio, Biblioteca, Pastas) ================= -->
     <header id="topbar" class="topbar">
         <div class="logo">Amoreco<span>Flix</span></div>
-        <nav class="tabs" data-nav-group="tabs" aria-label="Seções">
-            <button class="tab focusable" data-screen="home">Início</button>
-            <button class="tab focusable" data-screen="catalog">Biblioteca</button>
-            <button class="tab focusable" data-screen="folders">Pastas</button>
+        <nav class="tabs" data-nav-group="tabs" aria-label="Sezioni">
+            <button class="tab focusable" data-screen="home">Home</button>
+            <button class="tab focusable" data-screen="catalog">Libreria</button>
+            <button class="tab focusable" data-screen="folders">Cartelle</button>
         </nav>
         <div id="hd-status" class="hd-status"></div>
     </header>
@@ -25,7 +25,7 @@
         <div class="backdrop-shade-l" aria-hidden="true"></div>
         <div class="backdrop-shade-b" aria-hidden="true"></div>
         <div id="home-scroll" class="home-scroll">
-            <section class="hero" aria-label="Destaque">
+            <section class="hero" aria-label="In evidenza">
                 <div id="hero-kicker" class="kicker"></div>
                 <h1 id="hero-title" class="hero-title"></h1>
                 <p id="hero-text" class="hero-text"></p>
@@ -35,12 +35,12 @@
                     <button id="hero-info" class="btn btn-secondary focusable"></button>
                 </div>
             </section>
-            <section id="row-continue" class="row" aria-label="Continuar assistindo">
-                <h2 class="row-h">Continuar assistindo</h2>
+            <section id="row-continue" class="row" aria-label="Continua a guardare">
+                <h2 class="row-h">Continua a guardare</h2>
                 <div class="row-view"><div id="rail-continue" class="row-rail" data-nav-group="continue"></div></div>
             </section>
-            <section id="row-nextup" class="row" aria-label="Próximos episódios">
-                <h2 class="row-h">Próximos episódios</h2>
+            <section id="row-nextup" class="row" aria-label="Prossimi episodi">
+                <h2 class="row-h">Prossimi episodi</h2>
                 <div class="row-view"><div id="rail-nextup" class="row-rail" data-nav-group="nextup"></div></div>
             </section>
         </div>
@@ -52,11 +52,11 @@
         <div class="backdrop-shade-l series-shade-l" aria-hidden="true"></div>
         <div class="backdrop-shade-b series-shade-b" aria-hidden="true"></div>
         <header class="series-top">
-            <span class="series-back"><b class="key-chip">RETURN</b>Voltar</span>
+            <span class="series-back"><b class="key-chip">RETURN</b>Indietro</span>
             <div class="logo">Amoreco<span>Flix</span></div>
         </header>
         <div id="series-scroll" class="series-scroll">
-            <section class="series-info" aria-label="Sobre o título">
+            <section class="series-info" aria-label="Informazioni sul titolo">
                 <div id="series-kicker" class="kicker"></div>
                 <h1 id="series-title" class="hero-title"></h1>
                 <p id="series-text" class="hero-text"></p>
@@ -67,9 +67,9 @@
                     <button id="series-mark" class="btn btn-secondary btn-icon focusable"></button>
                 </div>
             </section>
-            <section id="series-eps" class="series-eps" aria-label="Episódios">
+            <section id="series-eps" class="series-eps" aria-label="Episodi">
                 <div class="series-eps-head">
-                    <h2 id="series-eps-h" class="row-h">Episódios</h2>
+                    <h2 id="series-eps-h" class="row-h">Episodi</h2>
                     <button id="season-btn" class="season-btn focusable" data-nav-group="season"></button>
                 </div>
                 <div class="row-view"><div id="series-rail" class="row-rail" data-nav-group="series-eps"></div></div>
@@ -80,48 +80,48 @@
     <!-- ================= BIBLIOTECA ================= -->
     <div id="screen-catalog" class="screen">
         <div id="cat-scroll" class="cat-scroll">
-            <section class="cat-filters" aria-label="Filtros">
-                <h1 class="cat-h">Biblioteca</h1>
+            <section class="cat-filters" aria-label="Filtri">
+                <h1 class="cat-h">Libreria</h1>
                 <div class="chips" data-nav-group="chips">
-                    <button class="chip focusable" data-kind="all">Tudo</button>
-                    <button class="chip focusable" data-kind="serie">Séries</button>
-                    <button class="chip focusable" data-kind="anime">Animes</button>
-                    <button class="chip focusable" data-kind="filme">Filmes</button>
+                    <button class="chip focusable" data-kind="all">Tutto</button>
+                    <button class="chip focusable" data-kind="serie">Serie TV</button>
+                    <button class="chip focusable" data-kind="anime">Anime</button>
+                    <button class="chip focusable" data-kind="filme">Film</button>
                     <span class="chip-sep" aria-hidden="true"></span>
-                    <button class="chip focusable" data-state="andamento">Em andamento</button>
-                    <button class="chip focusable" data-state="novas">Não começadas</button>
+                    <button class="chip focusable" data-state="andamento">In corso</button>
+                    <button class="chip focusable" data-state="novas">Da iniziare</button>
                     <button class="chip chip-sort focusable" data-sort="recent"></button>
                 </div>
             </section>
             <div id="cat-grid" class="cat-grid" data-nav-group="catalog"></div>
-            <p id="cat-empty" class="cat-empty" hidden>Nenhum título com esses filtros.</p>
+            <p id="cat-empty" class="cat-empty" hidden>Nessun titolo con questi filtri.</p>
         </div>
     </div>
 
     <!-- ================= PASTAS ================= -->
     <div id="screen-folders" class="screen">
-        <nav id="breadcrumb" class="breadcrumb" aria-label="Caminho atual"></nav>
+        <nav id="breadcrumb" class="breadcrumb" aria-label="Percorso attuale"></nav>
         <div id="fl-scroll" class="fl-scroll">
             <ul id="file-list" class="fl-grid" data-nav-group="files">
-                <li class="fl-empty">Nenhum dispositivo montado.</li>
+                <li class="fl-empty">Nessun dispositivo collegato.</li>
             </ul>
         </div>
         <footer class="hint-bar">
-            <span class="hint"><b class="key">OK</b>abrir</span>
-            <span class="hint"><b class="key">RETURN</b>pasta anterior</span>
-            <span class="hint"><b class="key key-red">VERMELHO</b>procurar o HD de novo</span>
-            <span class="hint hint-dim"><b class="key key-blue">AZUL</b>rede · <b class="key key-green">VERDE</b>debug</span>
+            <span class="hint"><b class="key">OK</b>apri</span>
+            <span class="hint"><b class="key">RETURN</b>cartella precedente</span>
+            <span class="hint"><b class="key key-red">ROSSO</b>cerca di nuovo il disco</span>
+            <span class="hint hint-dim"><b class="key key-blue">BLU</b>rete · <b class="key key-green">VERDE</b>debug</span>
         </footer>
     </div>
 
     <!-- ================= SEM HD ================= -->
     <div id="screen-nohd" class="screen">
-        <section class="nohd" aria-label="HD desconectado">
+        <section class="nohd" aria-label="Disco scollegato">
             <div class="nohd-ic" id="nohd-ic"></div>
-            <h1 id="nohd-title" class="nohd-title">Conecte o HD</h1>
+            <h1 id="nohd-title" class="nohd-title">Collega il disco</h1>
             <p id="nohd-text" class="nohd-text"></p>
-            <div data-nav-group="nohd"><button id="nohd-retry" class="btn btn-primary focusable">Procurar de novo</button></div>
-            <span class="nohd-hint">ou aperte <b class="key key-red">VERMELHO</b> no controle</span>
+            <div data-nav-group="nohd"><button id="nohd-retry" class="btn btn-primary focusable">Cerca di nuovo</button></div>
+            <span class="nohd-hint">oppure premi <b class="key key-red">ROSSO</b> sul telecomando</span>
         </section>
     </div>
 
@@ -136,14 +136,14 @@
                 </div>
             </div>
             <div id="options-list" class="options-list" data-nav-group="options"></div>
-            <span class="options-hint">▲ ▼ escolher · OK confirmar · RETURN fechar</span>
+            <span class="options-hint">▲ ▼ scegli · OK conferma · RETURN chiudi</span>
         </section>
     </div>
 
     <!-- Status/progresso de recebimento de arquivo pela rede (nao-modal,
          nao rouba foco - a TV conecta sozinha no PC em segundo plano) -->
     <div id="net-upload" class="net-upload" hidden>
-        <div id="net-upload-status" class="net-upload-status">Aguardando conexão do PC…</div>
+        <div id="net-upload-status" class="net-upload-status">In attesa del collegamento dal PC…</div>
         <div class="net-upload-track">
             <div id="net-upload-fill" class="net-upload-fill"></div>
         </div>
@@ -169,14 +169,14 @@
             <div class="p-scrim-bottom" aria-hidden="true"></div>
 
             <header class="p-head">
-                <button id="p-back" class="p-back focusable" aria-label="Voltar"></button>
+                <button id="p-back" class="p-back focusable" aria-label="Indietro"></button>
                 <div class="p-titlebox">
                     <div id="now-sub" class="p-crumb"></div>
                     <h2 id="now-playing" class="p-title"></h2>
                 </div>
             </header>
 
-            <section class="p-bottom" aria-label="Controles">
+            <section class="p-bottom" aria-label="Controlli">
                 <div id="p-bubble" class="p-bubble" hidden>
                     <span class="p-bubble-box"><b id="p-bubble-time">0:00</b><i id="p-bubble-delta"></i></span>
                     <svg class="p-bubble-tip" width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 0h22L11 12z" fill="#FFFFFF"></path></svg>
@@ -189,16 +189,16 @@
                             <div id="progress-fill" class="p-fill"></div>
                             <div id="p-skipped" class="p-skipped"></div>
                         </div>
-                        <div id="p-credits" class="p-credits" hidden><span>créditos</span></div>
+                        <div id="p-credits" class="p-credits" hidden><span>titoli di coda</span></div>
                         <div id="p-knob" class="p-knob"></div>
                     </div>
                     <span id="time-left" class="p-time p-time-left">0:00</span>
                 </div>
 
                 <div class="p-row" data-nav-group="player">
-                    <button id="btn-playpause" class="p-ic p-ic-lg focusable" aria-label="Pausar"></button>
-                    <button id="btn-rewind"    class="p-ic focusable" aria-label="Voltar 10 segundos"></button>
-                    <button id="btn-forward"   class="p-ic focusable" aria-label="Avançar 10 segundos"></button>
+                    <button id="btn-playpause" class="p-ic p-ic-lg focusable" aria-label="Pausa"></button>
+                    <button id="btn-rewind"    class="p-ic focusable" aria-label="Indietro di 10 secondi"></button>
+                    <button id="btn-forward"   class="p-ic focusable" aria-label="Avanti di 10 secondi"></button>
                     <span class="p-row-gap"></span>
                     <button id="btn-episodes"  class="p-pill focusable"></button>
                     <button id="btn-tracks"    class="p-pill focusable"></button>
@@ -206,25 +206,25 @@
                 </div>
 
                 <div class="p-scrub-hint">
-                    <span><b class="p-key">◀ ▶</b>segure para acelerar (10 s → 30 s → 1 min)</span>
-                    <span><b class="p-key">solte</b>vai para <em id="p-hint-time">0:00</em></span>
+                    <span><b class="p-key">◀ ▶</b>tieni premuto per accelerare (10 s → 30 s → 1 min)</span>
+                    <span><b class="p-key">rilascia</b>vai a <em id="p-hint-time">0:00</em></span>
                 </div>
             </section>
         </div>
 
         <!-- Pular abertura / encerramento -->
         <button id="skip-btn" class="skip-btn" hidden>
-            <span class="skip-main"><span id="skip-ic"></span><span id="skip-label">Pular abertura</span><b class="skip-ok">OK</b></span>
+            <span class="skip-main"><span id="skip-ic"></span><span id="skip-label">Salta sigla</span><b class="skip-ok">OK</b></span>
             <span class="skip-bar" aria-hidden="true"><i id="skip-fill"></i></span>
         </button>
-        <span id="skip-hint" class="skip-hint" hidden>some sozinho quando a abertura acabar</span>
+        <span id="skip-hint" class="skip-hint" hidden>sparisce da solo a fine sigla</span>
 
         <!-- Proximo episodio (creditos / fim do video) -->
-        <section id="next-card" class="next-card" aria-label="Próximo episódio" hidden>
+        <section id="next-card" class="next-card" aria-label="Prossimo episodio" hidden>
             <div class="next-top">
                 <div class="next-art"><img id="next-img" class="art-img" alt=""><span id="next-num" class="next-num"></span></div>
                 <div class="next-info">
-                    <span class="next-kicker">PRÓXIMO EPISÓDIO</span>
+                    <span class="next-kicker">PROSSIMO EPISODIO</span>
                     <span id="next-title" class="next-title"></span>
                     <span id="next-sub" class="next-sub"></span>
                 </div>
@@ -244,23 +244,23 @@
         </section>
 
         <!-- Painel de audio e legendas -->
-        <aside id="p-tracks" class="p-tracks" aria-label="Áudio e legendas" hidden>
+        <aside id="p-tracks" class="p-tracks" aria-label="Audio e sottotitoli" hidden>
             <div id="p-tracks-in" class="p-tracks-in" data-nav-group="tracks">
-                <h3 class="p-tracks-h">Áudio</h3>
+                <h3 class="p-tracks-h">Audio</h3>
                 <div id="set-audio" class="p-tracks-list"></div>
-                <h3 class="p-tracks-h">Legendas</h3>
+                <h3 class="p-tracks-h">Sottotitoli</h3>
                 <div id="set-text" class="p-tracks-list"></div>
             </div>
-            <span class="p-tracks-note">A escolha vale para os próximos episódios desta série. RETURN fecha.</span>
+            <span class="p-tracks-note">La scelta vale anche per i prossimi episodi di questa serie. RETURN chiude.</span>
         </aside>
 
         <!-- Painel de episodios (sobe por cima do video pausado) -->
-        <section id="p-episodes" class="p-episodes" aria-label="Episódios" hidden>
-            <h3 class="p-episodes-h">Episódios <span id="p-episodes-season"></span></h3>
+        <section id="p-episodes" class="p-episodes" aria-label="Episodi" hidden>
+            <h3 class="p-episodes-h">Episodi <span id="p-episodes-season"></span></h3>
             <div class="p-episodes-view">
                 <div id="p-episodes-rail" class="p-episodes-rail" data-nav-group="episodes"></div>
             </div>
-            <span class="p-episodes-hint">OK assiste · RETURN volta ao episódio</span>
+            <span class="p-episodes-hint">OK guarda · RETURN torna all’episodio</span>
         </section>
 
         <!-- Retomando (Continuar assistindo demorando) -->
@@ -279,10 +279,10 @@
             </div>
             <div class="p-resume-actions" data-nav-group="resume">
                 <button id="p-resume-start" class="p-pill focusable">
-                    <span id="p-resume-start-ic"></span><span id="p-resume-start-label">Começar do início</span>
+                    <span id="p-resume-start-ic"></span><span id="p-resume-start-label">Ricomincia dall’inizio</span>
                 </button>
-                <button id="p-resume-retry" class="p-pill focusable" hidden>Tentar de novo</button>
-                <span class="p-resume-exit"><b class="p-key">RETURN</b>sair</span>
+                <button id="p-resume-retry" class="p-pill focusable" hidden>Riprova</button>
+                <span class="p-resume-exit"><b class="p-key">RETURN</b>esci</span>
             </div>
         </div>
     </div>

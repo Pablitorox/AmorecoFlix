@@ -34,7 +34,7 @@ var DebugLog = (function () {
         if (unsaved.length > 2000) { unsaved.splice(0, unsaved.length - 2000); }
         if (visible) { render(); }
     }
-    unsaved.push('===== AmorecoFlix iniciado em ' + new Date().toLocaleString() + ' =====');
+    unsaved.push('===== AmorecoFlix iniciado em ' + new Date().toLocaleString('it-IT') + ' =====');
     ['log', 'info', 'warn', 'error'].forEach(function (k) {
         var orig = (console[k] || function () {});
         console[k] = function () { try { orig.apply(console, arguments); } catch (e) {}
@@ -217,7 +217,7 @@ function listDirectory(dir, onDone) {
                 images.push({ file: f, name: f.name, base: stripExt(f.name).toLowerCase() });
             } else if (isSubFile(f.name)) {
                 // "Show S01E01.srt" ou "Show S01E01.pt.srt" -> chave "show s01e01"
-                var b = stripExt(f.name).toLowerCase().replace(/\.(pt|pt-br|por|eng|en|forced|hi|sdh)$/i, '');
+                var b = stripExt(f.name).toLowerCase().replace(/\.(it|ita|pt|pt-br|por|eng|en|forced|hi|sdh)$/i, '');
                 (subs[b] = subs[b] || []).push({ file: f, name: f.name });
             }
         }
@@ -566,7 +566,7 @@ var Player = (function () {
             plan.step++;
             reopenCount++;
             if (!resumeListener) {
-                UI.toast(r.dir > 0 ? 'Pulando um trecho com problema do arquivo…' : 'Retomando de outro jeito…');
+                UI.toast(r.dir > 0 ? 'Salto un punto difettoso del file…' : 'Riprendo in un altro modo…');
             }
             loadAvplay(currentUri);            // a tela "Retomando" mostra a nova tentativa
             return;
@@ -576,13 +576,13 @@ var Player = (function () {
         if (r.dir > 0) {
             console.warn('[Player] nao consegui passar do trecho em', fmtTime(r.target));
             emitResume({ state: 'ok' });       // fecha a tela de recuperacao
-            UI.toast('Não consegui passar desse trecho do arquivo (' + fmtTime(r.target) + '). O ponto ficou salvo.');
+            UI.toast('Non riesco a superare questo punto del file (' + fmtTime(r.target) + '). Il punto è stato salvato.');
             stopAndGoHome();
             return;
         }
         if (!resumeListener) {
             console.warn('[Player] retomada desistiu; tocando do inicio (ponto salvo ' + fmtTime(r.target) + ' preservado)');
-            UI.toast('Não consegui voltar ao ponto salvo (' + fmtTime(r.target) + '). Começando do início - o ponto continua salvo.');
+            UI.toast('Non riesco a tornare al punto salvato (' + fmtTime(r.target) + '). Riparto dall’inizio, il punto resta salvato.');
             restart(true);
             return;
         }
@@ -671,10 +671,10 @@ var Player = (function () {
                 seekTarget   = 0;
                 if (reopenCount < 2 && started && lastPlayedMs >= 1000) {
                     reopenCount++;
-                    UI.toast('Recuperando a reprodução…');
+                    UI.toast('Ripristino la riproduzione…');
                     reopenAt(lastPlayedMs, -1, 'erro do player');   // onde estava TOCANDO
                 } else {
-                    UI.toast('Erro ao reproduzir: ' + (err && err.message || err));
+                    UI.toast('Errore di riproduzione: ' + (err && err.message || err));
                 }
             },
             oncurrentplaytime: function (ms) {
@@ -714,7 +714,7 @@ var Player = (function () {
         clearWatchdog();
         watchdog = setTimeout(function () {
             if (!started) {
-                UI.toast('Este arquivo está demorando (bitrate alto ou codec pesado).');
+                UI.toast('Questo file ci sta mettendo molto (bitrate alto o codec pesante).');
             }
         }, 45000);
 
@@ -734,7 +734,7 @@ var Player = (function () {
             clearWatchdog();
             UI.showSpinner(false);
             console.error('[AVPlay] prepareAsync falhou:', err);
-            UI.toast('Não foi possível abrir o vídeo.');
+            UI.toast('Impossibile aprire il video.');
         });
     }
 
@@ -898,7 +898,7 @@ var Player = (function () {
             var old = html5.querySelectorAll('track[data-ext]');
             for (var i = 0; i < old.length; i++) { html5.removeChild(old[i]); }
             var t = document.createElement('track');
-            t.kind = 'subtitles'; t.src = xs.uri; t.srclang = xs.lang || 'pt';
+            t.kind = 'subtitles'; t.src = xs.uri; t.srclang = xs.lang || 'it';
             t.setAttribute('data-ext', '1'); t.default = true;
             html5.appendChild(t);
             setTimeout(function () { try { t.track.mode = 'showing'; } catch (e) {} }, 200);
@@ -990,7 +990,7 @@ var Player = (function () {
                     seekTarget   = 0;
                     if (before) { position = before; }
                     UI.showSpinner(false);
-                    UI.toast('Não consegui ir para esse ponto do vídeo.');
+                    UI.toast('Non riesco a spostarmi in quel punto del video.');
                 });
             } catch (e) { console.error('[AVPlay] seekTo', e && e.message); }
         } else {
@@ -1091,7 +1091,7 @@ var Player = (function () {
         if (stallStep === 0) {
             stallStep = 1;
             console.warn('[Player] video parado em ' + fmtTime(position) + ' (estado ' + avState() + ')');
-            UI.toast('Recuperando a reprodução…');
+            UI.toast('Ripristino la riproduzione…');
             try { avplay.play(); } catch (e) {}  // reemite play (seek aqui falha com o player parado)
         } else if (stallStep === 1 && stuck >= 22000) {
             stallStep = 2;
@@ -1102,7 +1102,7 @@ var Player = (function () {
             }
             if (currentUri && reopenCount < 4) {
                 reopenCount++;
-                UI.toast('Recuperando a reprodução…');
+                UI.toast('Ripristino la riproduzione…');
                 reopenAt(position, 1, 'travou em ' + fmtTime(position) + ' (estado ' + avState() + ')');
             } else {
                 stallStep = 2.5;              // sem mais reaberturas -> proximo passo desiste
@@ -1110,7 +1110,7 @@ var Player = (function () {
         } else if (stallStep >= 2 && stuck >= 38000) {
             stallStep = 3;
             stopTick();
-            UI.toast('Não consegui continuar este episódio. Ele ficou salvo em "Continuar assistindo".');
+            UI.toast('Non riesco a proseguire questo episodio. È rimasto salvato in "Continua a guardare".');
             stopAndGoHome();
         }
     }
@@ -1599,20 +1599,20 @@ var PrefStore = (function () {
 
 /* Nome legivel de um codigo de idioma */
 var LANG_NAMES = {
-    por: 'Português', pt: 'Português', pob: 'Português (Brasil)', 'pt-br': 'Português (Brasil)',
-    eng: 'Inglês', en: 'Inglês',
-    spa: 'Espanhol', es: 'Espanhol', jpn: 'Japonês', ja: 'Japonês',
-    fre: 'Francês', fra: 'Francês', fr: 'Francês', ger: 'Alemão', deu: 'Alemão', de: 'Alemão',
+    por: 'Portoghese', pt: 'Portoghese', pob: 'Portoghese (Brasile)', 'pt-br': 'Portoghese (Brasile)',
+    eng: 'Inglese', en: 'Inglese',
+    spa: 'Spagnolo', es: 'Spagnolo', jpn: 'Giapponese', ja: 'Giapponese',
+    fre: 'Francese', fra: 'Francese', fr: 'Francese', ger: 'Tedesco', deu: 'Tedesco', de: 'Tedesco',
     ita: 'Italiano', it: 'Italiano', kor: 'Coreano', ko: 'Coreano',
-    chi: 'Chinês', zho: 'Chinês', zh: 'Chinês', rus: 'Russo', ru: 'Russo',
-    mul: 'Múltiplo', und: '', '': ''
+    chi: 'Cinese', zho: 'Cinese', zh: 'Cinese', rus: 'Russo', ru: 'Russo',
+    mul: 'Multilingua', und: '', '': ''
 };
 function langName(code, fallback) {
     code = (code || '').toLowerCase().trim();
     var n = LANG_NAMES[code];
     if (n) { return n; }
     if (n === '') { return fallback || 'Original'; }
-    return code ? (code.charAt(0).toUpperCase() + code.slice(1)) : (fallback || 'Faixa');
+    return code ? (code.charAt(0).toUpperCase() + code.slice(1)) : (fallback || 'Traccia');
 }
 
 
@@ -1644,8 +1644,8 @@ function findNextEpisode(currentPath) {
 /* numero da temporada pelo nome da pasta: "Show - 2ª Temporada", "Temporada 2",
  * "Season 2", "S02". 0 = nao e pasta de temporada. */
 function seasonNumber(name) {
-    var m = /(\d{1,2})\s*[ªºa°]?\s*temporada/i.exec(name) ||
-            /temporada\s*(\d{1,2})/i.exec(name) ||
+    var m = /(\d{1,2})\s*[ªºa°]?\s*(?:temporada|stagione)/i.exec(name) ||
+            /(?:temporada|stagione)\s*(\d{1,2})/i.exec(name) ||
             /season\s*(\d{1,2})/i.exec(name) ||
             /\bS(\d{1,2})\b/i.exec(name);
     return m ? parseInt(m[1], 10) : 0;
@@ -2005,6 +2005,7 @@ var SubsFolder = (function () {
         while (guard++ < 3 && (m = n.match(TOKEN_RE))) {
             tok = m[1].toLowerCase();
             if (tok === 'forced') { forced = true; }
+            else if (/^(it|ita|italiano)$/.test(tok))           { lang = lang || 'it'; }
             else if (/^(pt|pt-br|ptbr|por|portugues)$/.test(tok)) { lang = lang || 'pt'; }
             else if (/^(en|eng|ing|ingles)$/.test(tok))           { lang = lang || 'en'; }
             else if (/^(es|spa|esp|espanhol)$/.test(tok))         { lang = lang || 'es'; }
@@ -2073,7 +2074,7 @@ var UI = (function () {
         if (m) { return { s: +m[1], e: +m[2] }; }
         m = /epis[oó]dio\s*(\d{1,3})/i.exec(name) || /\bep\.?\s*(\d{1,3})\b/i.exec(name);
         if (m) { return { e: +m[1] }; }
-        m = /temporada\s*(\d{1,2})/i.exec(name);
+        m = /(?:temporada|stagione)\s*(\d{1,2})/i.exec(name);
         if (m) { return { s: +m[1] }; }
         return null;
     }
@@ -2081,14 +2082,14 @@ var UI = (function () {
     function epLabel(name) {
         var i = epInfo(name);
         if (!i) { return null; }
-        return (i.s ? 'T' + i.s + (i.e != null ? ' ' : '') : '') +
+        return (i.s ? 'S' + i.s + (i.e != null ? ' ' : '') : '') +
                (i.e != null ? 'E' + i.e : '');
     }
     /* frase para o subtitulo: "Temporada 1 - Episodio 2" */
     function epPhrase(name) {
         var i = epInfo(name);
         if (!i || i.e == null) { return null; }
-        return (i.s ? 'Temporada ' + i.s + ' • ' : '') + 'Episodio ' + i.e;
+        return (i.s ? 'Stagione ' + i.s + ' • ' : '') + 'Episodio ' + i.e;
     }
 
     var JUNK = /\b(1080p|720p|2160p|480p|4k|uhd|hdr10?|sdr|x264|x265|h ?264|h ?265|hevc|avc|aac|ac3|eac3|dd5 ?1|dts|web ?-? ?dl|web ?rip|bluray|blu ?ray|bdrip|hdrip|dvdrip|hdtv|remux|dual|dublado|legendado|leg|nacional|multi|10bit|8bit|proper|repack|amzn|nf|max|hmax|dsnp|atvp|hulu)\b/gi;
@@ -2107,7 +2108,7 @@ var UI = (function () {
         s = s.replace(/\bep\.?\s*\d{1,3}\b/ig, ' ');
         s = s.replace(/\b[eE]\d{1,3}\b/g, ' ');                         // E12 solto
         s = s.replace(/\b\d+[ªa]?\s*temporada\b/ig, ' ');
-        s = s.replace(/\btemporada\s*\d{1,2}/ig, ' ');
+        s = s.replace(/\b(?:temporada|stagione)\s*\d{1,2}/ig, ' ');
         s = s.replace(/\b(19|20)\d{2}\b/g, ' ');                        // ano
         s = s.replace(/\b[2457]\s*[.\s]\s*[01]\b/g, ' ');               // audio 5.1 / 2 0
         s = s.replace(JUNK, ' ');
@@ -2122,7 +2123,7 @@ var UI = (function () {
     function seriesNameFromPath(path) {
         var parts = String(path || '').replace(/\\/g, '/').split('/');
         var parent = parts[parts.length - 2] || '';
-        parent = parent.replace(/\s*-\s*\d+[ªa]?\s*Temporada.*$/i, '').trim();
+        parent = parent.replace(/\s*-\s*\d+[ªa]?\s*(?:Temporada|Stagione).*$/i, '').trim();
         return (parent && parent.toLowerCase() !== 'series' && parent.toLowerCase() !== 'animes'
                 && parent.toLowerCase() !== 'filmes') ? parent : '';
     }
@@ -2275,10 +2276,10 @@ function boot() {
 }
 
 function scanUsb() {
-    UI.setUsbStatus('Procurando o HD…', '');
+    UI.setUsbStatus('Cerco il disco…', '');
     mapUsb(function (storages) {
         if (!storages.length) {
-            UI.setUsbStatus('Nenhum HD', 'error');
+            UI.setUsbStatus('Nessun disco', 'error');
             App.libraryDir = null;
             App.currentDir = null;
             App.dirFiles = [];
@@ -2299,8 +2300,8 @@ function scanUsb() {
                 }
                 var base = lib || rootDir;
                 App.libraryDir = base;
-                if (lib) { UI.setUsbStatus('HD conectado', 'ok'); }
-                else     { UI.setUsbStatus('Sem a pasta ' + LIBRARY_DIR, 'error'); }
+                if (lib) { UI.setUsbStatus('Disco collegato', 'ok'); }
+                else     { UI.setUsbStatus('Manca la cartella ' + LIBRARY_DIR, 'error'); }
                 ThumbsFolder.load(base, true);      // true = reindexa (capas/legendas/skip novos)
                 SkipData.load(base, true);
                 Meta.load(base, true);
@@ -2310,11 +2311,11 @@ function scanUsb() {
                 enterDirectory(base);
                 if (lib) { NoHD.hide(); } else { NoHD.show('pasta'); }
             }, function (err) {
-                UI.setUsbStatus('Falha ao ler o HD', 'error');
+                UI.setUsbStatus('Errore di lettura del disco', 'error');
                 console.error('[USB] listFiles:', err && err.message);
             });
         }, function (err) {
-            UI.setUsbStatus('Falha ao abrir o HD', 'error');
+            UI.setUsbStatus('Errore di apertura del disco', 'error');
             console.error('[USB] resolve:', err && err.message);
         });
     });
@@ -2399,14 +2400,15 @@ function findExtSubs(videoName) {
 
     if ((!list || !list.length) && App.dirSubs) {           // fallback legado
         var b = stripExt(videoName).toLowerCase()
-                  .replace(/\.(pt|pt-br|por|eng|en|forced|hi|sdh)$/i, '');
+                  .replace(/\.(it|ita|pt|pt-br|por|eng|en|forced|hi|sdh)$/i, '');
         var near = App.dirSubs[b];
         if (near && near.length) {
             list = near.map(function (s) {
                 var uri = ''; try { uri = s.file.toURI(); } catch (e) {}
                 return {
                     name: s.name, uri: uri,
-                    lang: /\b(pt|por|portugu)/i.test(s.name) ? 'pt'
+                    lang: /\b(it|ita|italian)/i.test(s.name) ? 'it'
+                        : /\b(pt|por|portugu)/i.test(s.name) ? 'pt'
                         : /\b(en|eng|ingl)/i.test(s.name)    ? 'en' : '',
                     forced: /forced/i.test(s.name)
                 };
@@ -2419,8 +2421,8 @@ function findExtSubs(videoName) {
     return list;
 
     function rank(s) {
-        if (s.lang === 'pt' && !s.forced) { return 0; }
-        if (s.lang === 'pt') { return 1; }
+        if (s.lang === 'it' && !s.forced) { return 0; }
+        if (s.lang === 'it') { return 1; }
         if (!s.lang && !s.forced) { return 2; }
         if (!s.forced) { return 3; }
         return 4;
@@ -2459,7 +2461,7 @@ function openVideoByPath(fullPath, resumeMs) {
             else     { openVideo(pseudo, resumeMs); }
         });
     }, function (err) {
-        UI.toast('Arquivo não encontrado. O HD foi removido?');
+        UI.toast('File non trovato. Il disco è stato scollegato?');
     });
 }
 
@@ -2487,7 +2489,7 @@ function playNextEpisode(fromCredits) {
         if (fromCredits === true) { ProgressStore.markComplete(prev); }   // viu ate os creditos
         openVideo(next, savedPosition(next));
     }
-    else { UI.toast('Este é o último episódio.'); }
+    else { UI.toast('Questo è l’ultimo episodio.'); }
 }
 
 function stopAndGoHome() {
@@ -2666,7 +2668,7 @@ var NetUpload = (function () {
             ws.onerror = function () { connecting = false; };
             ws.onclose = function () {
                 connected = false; connecting = false;
-                if (xferActive) { abortTransfer('Conexao com o PC caiu no meio da transferencia.'); }
+                if (xferActive) { abortTransfer('Il collegamento con il PC si è interrotto durante il trasferimento.'); }
             };
             ws.onmessage = onMessage;
         });
@@ -2701,7 +2703,7 @@ var NetUpload = (function () {
     /* ---- resolucao de caminho (sempre pela funcao top-level, nunca
        File.resolve() de instancia - trava nessa TV, ver memoria) ---- */
     function resolveRel(relPath, mode, cb, errCb) {
-        if (!App.libraryDir || !App.libraryDir.fullPath) { errCb({ message: 'Biblioteca ainda nao carregada' }); return; }
+        if (!App.libraryDir || !App.libraryDir.fullPath) { errCb({ message: 'Libreria non ancora caricata' }); return; }
         var full = App.libraryDir.fullPath + (relPath ? '/' + relPath : '');
         try { tizen.filesystem.resolve(full, cb, errCb, mode); } catch (e) { errCb(e); }
     }
@@ -2743,7 +2745,7 @@ var NetUpload = (function () {
     }
 
     function handleList(msg) {
-        if (!safeRel(msg.path)) { reply({ type: 'listing-error', reqId: msg.reqId, message: 'caminho invalido' }); return; }
+        if (!safeRel(msg.path)) { reply({ type: 'listing-error', reqId: msg.reqId, message: 'percorso non valido' }); return; }
         resolveRel(msg.path || '', 'r', function (dir) {
             dir.listFiles(function (files) {
                 var entries = [];
@@ -2754,19 +2756,19 @@ var NetUpload = (function () {
                 }
                 reply({ type: 'listing', reqId: msg.reqId, path: msg.path || '', entries: entries });
             }, function (e) {
-                reply({ type: 'listing-error', reqId: msg.reqId, message: (e && e.message) || 'erro ao listar' });
+                reply({ type: 'listing-error', reqId: msg.reqId, message: (e && e.message) || 'errore nell’elenco' });
             });
         }, function (e) {
-            reply({ type: 'listing-error', reqId: msg.reqId, message: (e && e.message) || 'pasta nao encontrada' });
+            reply({ type: 'listing-error', reqId: msg.reqId, message: (e && e.message) || 'cartella non trovata' });
         });
     }
 
     function handleMkdir(msg) {
-        if (!safeRel(msg.path)) { reply({ type: 'mkdir-error', reqId: msg.reqId, message: 'caminho invalido' }); return; }
+        if (!safeRel(msg.path)) { reply({ type: 'mkdir-error', reqId: msg.reqId, message: 'percorso non valido' }); return; }
         mkdirp(msg.path || '', function () {
             reply({ type: 'mkdir-ok', reqId: msg.reqId });
         }, function (e) {
-            reply({ type: 'mkdir-error', reqId: msg.reqId, message: (e && e.message) || 'erro ao criar pasta' });
+            reply({ type: 'mkdir-error', reqId: msg.reqId, message: (e && e.message) || 'errore nella creazione della cartella' });
         });
     }
 
@@ -2778,11 +2780,11 @@ var NetUpload = (function () {
 
     function handleMeta(msg) {
         if (xferActive) {
-            reply({ type: 'error', reqId: msg.reqId, message: 'Ja existe uma transferencia em andamento.' });
+            reply({ type: 'error', reqId: msg.reqId, message: 'C’è già un trasferimento in corso.' });
             return;
         }
         if (msg.path !== '__NETTEST__' && (!safeRel(msg.path) || !safeName(msg.name))) {
-            reply({ type: 'error', reqId: msg.reqId, message: 'Caminho ou nome de arquivo invalido.' });
+            reply({ type: 'error', reqId: msg.reqId, message: 'Percorso o nome del file non valido.' });
             return;
         }
         xferActive = true;
@@ -2796,11 +2798,11 @@ var NetUpload = (function () {
         pendingEnd = null;
         netTestMode = (msg.path === '__NETTEST__');
         if (netTestMode) {
-            showToast('TESTE DE REDE (sem gravar): ' + fileName);
+            showToast('TEST DI RETE (senza scrivere): ' + fileName);
             reply({ type: 'ready', reqId: xferReqId });
             return;
         }
-        showToast('Recebendo: ' + fileName);
+        showToast('Ricevo: ' + fileName);
         resolveRel(msg.path || '', 'rw', function (dir) {
             /* se ja existir um arquivo com esse nome (ex.: reenvio/regeracao
                de uma capa), apaga primeiro - createFile() recusa sobrescrever
@@ -2812,22 +2814,22 @@ var NetUpload = (function () {
                         stream = s;
                         reply({ type: 'ready', reqId: xferReqId });
                     }, function (e) {
-                        failTransfer('Erro abrindo arquivo para escrita: ' + ((e && e.message) || e));
+                        failTransfer('Errore aprendo il file in scrittura: ' + ((e && e.message) || e));
                     });
                 } catch (e) {
-                    failTransfer('Erro criando arquivo: ' + ((e && e.message) || e));
+                    failTransfer('Errore creando il file: ' + ((e && e.message) || e));
                 }
             }
             var existingPath = dir.fullPath + '/' + fileName;
             try {
                 tizen.filesystem.resolve(existingPath, function (existing) {
                     dir.deleteFile(existing.fullPath, create, function (e) {
-                        failTransfer('Erro apagando arquivo existente: ' + ((e && e.message) || e));
+                        failTransfer('Errore eliminando il file esistente: ' + ((e && e.message) || e));
                     });
                 }, create, 'rw');
             } catch (e) { create(); }
         }, function (e) {
-            failTransfer('Erro abrindo pasta de destino: ' + ((e && e.message) || e));
+            failTransfer('Errore aprendo la cartella di destinazione: ' + ((e && e.message) || e));
         });
     }
 
@@ -2887,7 +2889,7 @@ var NetUpload = (function () {
                 rotateStream();
             }
         } catch (e) {
-            failTransfer('Erro escrevendo no HD: ' + ((e && e.message) || e));
+            failTransfer('Errore di scrittura sul disco: ' + ((e && e.message) || e));
         }
     }
 
@@ -2903,13 +2905,13 @@ var NetUpload = (function () {
                     rotating = false;
                     flushPending();
                 }, function (e) {
-                    failTransfer('Erro reabrindo arquivo (rotacao de escrita): ' + ((e && e.message) || e));
+                    failTransfer('Errore riaprendo il file (rotazione di scrittura): ' + ((e && e.message) || e));
                 });
             }, function (e) {
-                failTransfer('Erro reabrindo arquivo (rotacao de escrita): ' + ((e && e.message) || e));
+                failTransfer('Errore riaprendo il file (rotazione di scrittura): ' + ((e && e.message) || e));
             }, 'rw');
         } catch (e) {
-            failTransfer('Erro reabrindo arquivo (rotacao de escrita): ' + ((e && e.message) || e));
+            failTransfer('Errore riaprendo il file (rotazione di scrittura): ' + ((e && e.message) || e));
         }
     }
 
@@ -2926,7 +2928,7 @@ var NetUpload = (function () {
 
     function handleEnd(msg) {
         if (netTestMode) {
-            setStatus('Teste de rede concluído: ' + fmtSize(received));
+            setStatus('Test di rete completato: ' + fmtSize(received));
             reply({ type: 'done', reqId: msg.reqId, actualSize: received, expectedSize: total });
             xferActive = false;
             return;
@@ -2940,7 +2942,7 @@ var NetUpload = (function () {
 
         function finish(actualSize, verifyNote) {
             setProgress(100, fmtSize(expectedTotal) + ' / ' + fmtSize(expectedTotal));
-            setStatus((verifyNote ? verifyNote : 'Concluído: ' + reportedName));
+            setStatus((verifyNote ? verifyNote : 'Completato: ' + reportedName));
             reply({ type: 'done', reqId: msg.reqId, actualSize: actualSize, expectedSize: expectedTotal });
             xferActive = false;
             fileObj = null;
@@ -2956,15 +2958,15 @@ var NetUpload = (function () {
                 tizen.filesystem.resolve(savedFileObj.fullPath, function (f) {
                     var actualSize = f.fileSize;
                     if (actualSize !== expectedTotal) {
-                        finish(actualSize, 'ALERTA: gravou ' + fmtSize(actualSize) + ' de ' + fmtSize(expectedTotal) + ' esperado - ' + reportedName);
+                        finish(actualSize, 'ATTENZIONE: scritti ' + fmtSize(actualSize) + ' de ' + fmtSize(expectedTotal) + ' attesi - ' + reportedName);
                     } else {
                         finish(actualSize, null);
                     }
                 }, function (e) {
-                    finish(-1, 'ALERTA: arquivo NAO encontrado apos gravar - ' + reportedName + ' (' + ((e && e.message) || e) + ')');
+                    finish(-1, 'ATTENZIONE: file NON trovato dopo la scrittura - ' + reportedName + ' (' + ((e && e.message) || e) + ')');
                 }, 'r');
             } catch (e) {
-                finish(-1, 'ALERTA: erro verificando arquivo apos gravar - ' + ((e && e.message) || e));
+                finish(-1, 'ATTENZIONE: errore verificando il file dopo la scrittura - ' + ((e && e.message) || e));
             }
         } else {
             finish(-1, null);
@@ -3000,14 +3002,14 @@ var NetUpload = (function () {
        ocioso, ou cancela quando ha uma transferencia ativa */
     function toggleStatus() {
         if (xferActive) {
-            reply({ type: 'error', reqId: xferReqId, message: 'Cancelado pelo usuario na TV.' });
+            reply({ type: 'error', reqId: xferReqId, message: 'Annullato dalla TV.' });
             cleanupFailedTransfer();
             hideToast();
             return;
         }
         if (statusToastOn) { hideToast(); return; }
         kickReconnect();
-        showToast(connected ? 'PC conectado.' : 'Sem conexão com o PC - tentando reconectar…');
+        showToast(connected ? 'PC collegato.' : 'Nessun collegamento con il PC, provo a ricollegarmi…');
     }
 
     return {

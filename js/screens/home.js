@@ -30,7 +30,7 @@ var Home = (function () {
     }
     function codeOf(ep, path) { return ep ? Library.epCode(ep) : (UI.epLabel(baseName(path)) || ''); }
     function left(rec) {
-        return UI.validDur(rec.duration) ? fmtMinutes(rec.duration - rec.position) + ' restantes' : 'continuar';
+        return UI.validDur(rec.duration) ? fmtMinutes(rec.duration - rec.position) + ' rimanenti' : 'continua';
     }
     function pctOf(rec) { return UI.validDur(rec.duration) ? rec.position / rec.duration * 100 : 0; }
     function stillOf(t, path) { return ThumbsFolder.get(baseName(path)) || (t ? Meta.backdrop(t.key) : null); }
@@ -68,10 +68,10 @@ var Home = (function () {
             var d = Library.epDuration(t, Library.episodes(t)[0]);
             if (d) { parts.push(fmtMinutes(d).toUpperCase()); }
         } else if (t.kind === 'colecao') {
-            parts.push(Library.episodes(t).length + ' FILMES');
+            parts.push(Library.episodes(t).length + ' FILM');
         } else {
             var ns = Library.seasonsOf(t).length, ne = Library.episodes(t).length;
-            parts.push(ns > 1 ? ns + ' TEMPORADAS' : ne + (ne === 1 ? ' EPISÓDIO' : ' EPISÓDIOS'));
+            parts.push(ns > 1 ? ns + ' STAGIONI' : ne + (ne === 1 ? ' EPISODIO' : ' EPISODI'));
         }
         return parts.join(' · ');
     }
@@ -82,14 +82,14 @@ var Home = (function () {
         var empty = !hero;
         el.screen.classList.toggle('is-empty', empty);
         if (empty) {
-            el.kicker.textContent = Library.scanned() ? 'BIBLIOTECA VAZIA' : 'LENDO O HD…';
+            el.kicker.textContent = Library.scanned() ? 'LIBRERIA VUOTA' : 'LEGGO IL DISCO…';
             el.title.textContent = 'AmorecoFlix';
             sizeHeroTitle(el.title, 'AmorecoFlix');
             el.text.textContent = Library.scanned()
-                ? 'Nenhum vídeo na pasta AmorecoFlix ainda. Use o Importador no PC ou abra as Pastas.'
-                : 'Os seus títulos aparecem aqui em instantes.';
+                ? 'Ancora nessun video nella cartella AmorecoFlix. Prepara il disco con lo strumento del PC o apri le Cartelle.'
+                : 'I tuoi titoli compaiono qui tra un attimo.';
             el.prog.hidden = true;
-            el.play.innerHTML = Icons.svg('folder', 28) + 'Abrir Pastas';
+            el.play.innerHTML = Icons.svg('folder', 28) + 'Apri Cartelle';
             el.play.onclick = function () { Topbar.open('folders'); };
             el.info.hidden = true;
             Art.set(el.img, null);
@@ -106,19 +106,19 @@ var Home = (function () {
         var code = codeOf(hero.ep, hero.path), isFilm = !t || t.kind === 'filme' || !code;
         if (hero.mode === 'continue') {
             el.prog.hidden = false;
-            el.progText.textContent = (isFilm ? 'Parou em ' + fmtTime(hero.rec.position) : code) + ' · ' + left(hero.rec);
+            el.progText.textContent = (isFilm ? 'Fermo a ' + fmtTime(hero.rec.position) : code) + ' · ' + left(hero.rec);
             el.progFill.style.width = pctOf(hero.rec) + '%';
-            el.play.innerHTML = Icons.svg('play', 28) + (isFilm ? 'Continuar' : 'Continuar ' + code.replace(/^T\d+ /, ''));
+            el.play.innerHTML = Icons.svg('play', 28) + (isFilm ? 'Continua' : 'Continua ' + code.replace(/^S\d+ /, ''));
             el.play.onclick = function () { openVideoByPath(hero.path, hero.rec.position); };
         } else {
             el.prog.hidden = hero.mode !== 'next';
-            el.progText.textContent = hero.mode === 'next' ? 'Próximo: ' + code + (t ? ' · ' + Library.epTitle(t, hero.ep) : '') : '';
+            el.progText.textContent = hero.mode === 'next' ? 'Prossimo: ' + code + (t ? ' · ' + Library.epTitle(t, hero.ep) : '') : '';
             el.progFill.style.width = '0%';
-            el.play.innerHTML = Icons.svg('play', 28) + (isFilm ? 'Assistir' : 'Assistir ' + code.replace(/^T\d+ /, ''));
+            el.play.innerHTML = Icons.svg('play', 28) + (isFilm ? 'Guarda' : 'Guarda ' + code.replace(/^S\d+ /, ''));
             el.play.onclick = function () { openVideoByPath(hero.path, savedPos(hero.path)); };
         }
         el.info.hidden = !t;
-        el.info.innerHTML = Icons.svg('info', 26) + (t && t.kind !== 'filme' ? (t.kind === 'colecao' ? 'Filmes e detalhes' : 'Episódios e detalhes') : 'Detalhes');
+        el.info.innerHTML = Icons.svg('info', 26) + (t && t.kind !== 'filme' ? (t.kind === 'colecao' ? 'Film e dettagli' : 'Episodi e dettagli') : 'Dettagli');
         el.info.onclick = function () { if (t) { Screens.go('series', { key: t.key }); } };
     }
 
@@ -127,14 +127,14 @@ var Home = (function () {
         var film = !t || t.kind === 'filme' || !code;
         Options.open({
             title: name,
-            sub: (code ? code + ' · ' : '') + 'parou em ' + fmtTime(r.position) + ' · ' + left(r),
+            sub: (code ? code + ' · ' : '') + 'fermo a ' + fmtTime(r.position) + ' · ' + left(r),
             art: stillOf(t, it.path), pct: pctOf(r),
             actions: [
-                { icon: 'play', label: 'Continuar de ' + fmtTime(r.position), run: function () { openVideoByPath(it.path, r.position); } },
-                { icon: 'restart', label: film ? 'Começar do início' : 'Começar o episódio do início', run: function () { openVideoByPath(it.path, 0); } },
-                t && t.kind !== 'filme' ? { icon: 'episodes', label: t.kind === 'colecao' ? 'Ver filmes' : 'Ver episódios', run: function () { Screens.go('series', { key: t.key }); } } : null,
-                { icon: 'check', label: 'Marcar como assistido', run: function () { ProgressStore.setDone(it.path, true); refresh(); } },
-                { icon: 'close', label: 'Tirar de Continuar assistindo', danger: true, run: function () { ProgressStore.hide(it.path); refresh(); } }
+                { icon: 'play', label: 'Continua da ' + fmtTime(r.position), run: function () { openVideoByPath(it.path, r.position); } },
+                { icon: 'restart', label: film ? 'Ricomincia dall’inizio' : 'Ricomincia l’episodio dall’inizio', run: function () { openVideoByPath(it.path, 0); } },
+                t && t.kind !== 'filme' ? { icon: 'episodes', label: t.kind === 'colecao' ? 'Vedi film' : 'Vedi episodi', run: function () { Screens.go('series', { key: t.key }); } } : null,
+                { icon: 'check', label: 'Segna come visto', run: function () { ProgressStore.setDone(it.path, true); refresh(); } },
+                { icon: 'close', label: 'Togli da Continua a guardare', danger: true, run: function () { ProgressStore.hide(it.path); refresh(); } }
             ]
         });
     }
@@ -145,9 +145,9 @@ var Home = (function () {
             title: Library.displayName(t), sub: Library.epCode(ep) + ' · ' + Library.epTitle(t, ep),
             art: stillOf(t, ep.path), pct: null,
             actions: [
-                { icon: 'play', label: 'Assistir ' + Library.epCode(ep), run: function () { openVideoByPath(ep.path, 0); } },
-                { icon: 'episodes', label: 'Ver episódios', run: function () { Screens.go('series', { key: t.key }); } },
-                { icon: 'check', label: 'Marcar como assistido', run: function () { ProgressStore.setDone(ep.path, true); refresh(); } }
+                { icon: 'play', label: 'Guarda ' + Library.epCode(ep), run: function () { openVideoByPath(ep.path, 0); } },
+                { icon: 'episodes', label: 'Vedi episodi', run: function () { Screens.go('series', { key: t.key }); } },
+                { icon: 'check', label: 'Segna come visto', run: function () { ProgressStore.setDone(ep.path, true); refresh(); } }
             ]
         });
     }
@@ -159,7 +159,7 @@ var Home = (function () {
             el.railCont.appendChild(card16({
                 size: 'lg', key: it.path, cls: 'has-hold',
                 art: stillOf(it.t, it.path), over: nameOf(it.t, it.path),
-                badge: codeOf(it.ep, it.path) || 'FILME', pct: pctOf(it.rec), sub: left(it.rec),
+                badge: codeOf(it.ep, it.path) || 'FILM', pct: pctOf(it.rec), sub: left(it.rec),
                 onClick: function () { openVideoByPath(it.path, it.rec.position); },
                 onHold: function () { continueOptions(it); }
             }));
@@ -173,7 +173,7 @@ var Home = (function () {
             el.railNext.appendChild(card16({
                 size: 'lg', key: x.ep.path, cls: 'has-hold',
                 art: stillOf(x.title, x.ep.path), over: Library.displayName(x.title),
-                badge: Library.epCode(x.ep), sub: /^Episódio \d+$/.test(et) ? 'Novo episódio' : et,
+                badge: Library.epCode(x.ep), sub: /^Episodio \d+$/.test(et) ? 'Nuovo episodio' : et,
                 onClick: function () { openVideoByPath(x.ep.path, 0); },
                 onHold: function () { nextOptions(x); }
             }));

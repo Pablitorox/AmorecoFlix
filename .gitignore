@@ -24,3 +24,9 @@ scratchpad/
 
 # logs do importador.ps1
 logs/
+
+# versione italiana
+strumenti/.env
+dist/
+__pycache__/
+meta/_tmp/

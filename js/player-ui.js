@@ -72,19 +72,19 @@ var PlayerUI = (function () {
     function epTitle(entry, info) {
         info = info || infoOf(entry);
         if (info.t && info.le) { return Library.epTitle(info.t, info.le); }
-        return info.ep != null ? 'Episódio ' + info.ep : UI.cleanName(entry.name);
+        return info.ep != null ? 'Episodio ' + info.ep : UI.cleanName(entry.name);
     }
     /* titulo grande do player: "E7 · Alcohol Poison" / "Episódio 7" / filme */
     function headTitle(entry, info) {
         var name = epTitle(entry, info);
         if (info.ep == null) { return name; }
-        return /^Episódio \d+$/.test(name) ? name : 'E' + info.ep + ' · ' + name;
+        return /^Episodio \d+$/.test(name) ? name : 'E' + info.ep + ' · ' + name;
     }
     /* "Death Parade · T1 E7" */
     function shortLabel(info, entry) {
         var name = info.show || UI.cleanName(entry.name);
         if (info.ep == null) { return name; }
-        return name + ' · ' + (info.season ? 'T' + info.season + ' ' : '') + 'E' + info.ep;
+        return name + ' · ' + (info.season ? 'S' + info.season + ' ' : '') + 'E' + info.ep;
     }
     /* duracao conhecida de um arquivo (progresso ou cache de miniaturas) */
     function durationOf(entry) {
@@ -102,11 +102,11 @@ var PlayerUI = (function () {
         curInfo = infoOf(entry);
         if (curInfo.ep != null) {
             el.crumb.textContent = (curInfo.show || UI.cleanName(entry.name)) +
-                                   (curInfo.season ? ' · Temporada ' + curInfo.season : '');
+                                   (curInfo.season ? ' · Stagione ' + curInfo.season : '');
         } else {
             var m = curInfo.t ? Meta.title(curInfo.t.key) : null;
             var y = (m && m.ano) || ((/\b(19|20)\d{2}\b/.exec(entry.name) || [])[0]);
-            el.crumb.textContent = curInfo.show || ('Filme' + (y ? ' · ' + y : ''));
+            el.crumb.textContent = curInfo.show || ('Film' + (y ? ' · ' + y : ''));
         }
         el.title.textContent = headTitle(entry, curInfo);
         reset();
@@ -114,9 +114,9 @@ var PlayerUI = (function () {
         el.btnEps.hidden = isLooseFilm(entry.file.fullPath) || !(App.playlist && App.playlist.length > 1);
         // filme de colecao: o "proximo" e o proximo filme dela
         var film = isFilmPath(entry.file.fullPath);
-        pill(el.btnNext, 'next', film ? 'Próximo filme' : 'Próximo episódio', true);
-        el.nextKicker.textContent = film ? 'PRÓXIMO FILME' : 'PRÓXIMO EPISÓDIO';
-        el.next.setAttribute('aria-label', film ? 'Próximo filme' : 'Próximo episódio');
+        pill(el.btnNext, 'next', film ? 'Prossimo film' : 'Prossimo episodio', true);
+        el.nextKicker.textContent = film ? 'PROSSIMO FILM' : 'PROSSIMO EPISODIO';
+        el.next.setAttribute('aria-label', film ? 'Prossimo film' : 'Prossimo episodio');
         refreshNextBtn();
         Screens.go('player');
         resetHud();
@@ -176,7 +176,7 @@ var PlayerUI = (function () {
 
     function setPlayLabel(paused) {
         el.btnPlay.innerHTML = Icons.svg(paused ? 'play' : 'pause', 40);
-        el.btnPlay.setAttribute('aria-label', paused ? 'Reproduzir' : 'Pausar');
+        el.btnPlay.setAttribute('aria-label', paused ? 'Riproduci' : 'Pausa');
     }
     function pulseCenter(paused) {
         el.center.classList.remove('flash', 'stay');
@@ -310,8 +310,8 @@ var PlayerUI = (function () {
         var target = Math.min(seg[1], dur - 3);       // nunca pula pros ultimos 3 s
         if (target <= sec + 1) { hideSkip(); return; }
         if (!skipShown || skipTarget !== Math.round(target)) {
-            el.skipLabel.textContent = key === 'op' ? 'Pular abertura' : 'Pular encerramento';
-            el.skipHint.textContent = 'some sozinho quando ' + (key === 'op' ? 'a abertura' : 'o encerramento') + ' acabar';
+            el.skipLabel.textContent = key === 'op' ? 'Salta sigla' : 'Salta sigla finale';
+            el.skipHint.textContent = 'sparisce da solo a fine ' + (key === 'op' ? 'sigla' : 'sigla finale') + '';
             el.skip.dataset.key = key;
             skipTarget = Math.round(target);
             el.skip.hidden = false;
@@ -379,14 +379,14 @@ var PlayerUI = (function () {
         var info = infoOf(entry), dur = durationOf(entry);
         el.nextNum.textContent = info.ep != null ? pad2(info.ep) : '';
         el.nextTitle.textContent = epTitle(entry, info);
-        el.nextSub.textContent = (dur ? minutes(dur) + ' · ' : '') + 'pronto para tocar';
+        el.nextSub.textContent = (dur ? minutes(dur) + ' · ' : '') + 'pronto da riprodurre';
         el.nextImg.parentNode.style.background = toneOf(info.show || entry.name);
         Art.set(el.nextImg, ThumbsFolder.get(entry.name), true);
         el.next.hidden = false;
 
         if (kind === 'credits') {
             el.nextRing.hidden = true;
-            el.nextHint.textContent = 'OK assiste · ▲ oculta · no fim, começa sozinho';
+            el.nextHint.textContent = 'OK guarda · ▲ nascondi · alla fine parte da solo';
             return;
         }
         var left = AUTOPLAY_SECS;
@@ -396,7 +396,7 @@ var PlayerUI = (function () {
         el.nextRingFill.style.strokeDashoffset = '0';
         el.nextRingFill.getBoundingClientRect();              // aplica antes de animar
         el.nextRingFill.style.transition = 'stroke-dashoffset 1s linear';
-        el.nextHint.textContent = 'Começa sozinho · RETURN para sair';
+        el.nextHint.textContent = 'Parte da solo · RETURN per uscire';
         nextTimer = setInterval(function () {
             left--;
             if (left <= 0) { playNext(); return; }
@@ -448,16 +448,16 @@ var PlayerUI = (function () {
         return d;
     }
 
-    /* "Dublado" / "Original": pelo rotulo da faixa ou, com 2+ audios, PT = dublado */
+    /* "Doppiato" / "Originale": dall'etichetta della traccia o, con 2+ audio, IT = doppiato */
     function audioSub(t, all) {
-        if (/dub/i.test(t.label)) { return 'Dublado'; }
-        if (/orig/i.test(t.label)) { return 'Original'; }
+        if (/dub|dopp/i.test(t.label)) { return 'Doppiato'; }
+        if (/orig/i.test(t.label)) { return 'Originale'; }
         if (all.length > 1) {
-            var isPt = (t.lang || '').slice(0, 2) === 'po' || (t.lang || '').slice(0, 2) === 'pt';
-            var hasPt = all.some(function (a) { var l = (a.lang || '').slice(0, 2); return l === 'po' || l === 'pt'; });
-            var hasOther = all.some(function (a) { var l = (a.lang || '').slice(0, 2); return l && l !== 'po' && l !== 'pt'; });
-            if (isPt && hasOther) { return 'Dublado'; }
-            if (!isPt && hasPt) { return 'Original'; }
+            var isIt = (t.lang || '').slice(0, 2) === 'it';
+            var hasIt = all.some(function (a) { return (a.lang || '').slice(0, 2) === 'it'; });
+            var hasOther = all.some(function (a) { var l = (a.lang || '').slice(0, 2); return l && l !== 'it'; });
+            if (isIt && hasOther) { return 'Doppiato'; }
+            if (!isIt && hasIt) { return 'Originale'; }
         }
         return t.label && !/^(und|default)$/i.test(t.label) ? t.label : '';
     }
@@ -476,26 +476,26 @@ var PlayerUI = (function () {
 
         var audio = App.tracks.audio;
         if (audio.length <= 1) {
-            a.appendChild(trackRow(audio[0] ? langName(audio[0].lang, 'Original') : 'Original', '', true, function () {}));
+            a.appendChild(trackRow(audio[0] ? langName(audio[0].lang, 'Originale') : 'Originale', '', true, function () {}));
         } else {
             audio.forEach(function (t, i) {
-                a.appendChild(trackRow(langName(t.lang, 'Faixa ' + (i + 1)), audioSub(t, audio),
+                a.appendChild(trackRow(langName(t.lang, 'Traccia ' + (i + 1)), audioSub(t, audio),
                     t.index === App.trackSel.audio, pick(function () { Player.selectAudio(t.index); })));
             });
         }
 
-        s.appendChild(trackRow('Desligadas', '', App.trackSel.text === -1, pick(function () { Player.selectText(-1); })));
+        s.appendChild(trackRow('Disattivati', '', App.trackSel.text === -1, pick(function () { Player.selectText(-1); })));
         App.tracks.text.forEach(function (t, i) {
-            var name = langName(t.lang, 'Legenda ' + (i + 1));
-            s.appendChild(trackRow(t.forced ? name + ' — só falas estrangeiras' : name,
-                t.forced ? 'Forçada · traduz só as falas em outro idioma' : (t.label && !t.forced ? t.label : ''),
+            var name = langName(t.lang, 'Sottotitoli ' + (i + 1));
+            s.appendChild(trackRow(t.forced ? name + ' (solo parti in lingua straniera)' : name,
+                t.forced ? 'Forzati · traducono solo i dialoghi in un’altra lingua' : (t.label && !t.forced ? t.label : ''),
                 t.index === App.trackSel.text, pick(function () { Player.selectText(t.index); })));
         });
         (App.extSubs || []).forEach(function (xs, i) {
-            var name = xs.lang ? langName(xs.lang, xs.lang) : (App.extSubs.length === 1 ? 'Legenda do arquivo' : 'Arquivo ' + (i + 1));
+            var name = xs.lang ? langName(xs.lang, xs.lang) : (App.extSubs.length === 1 ? 'Sottotitoli del file' : 'File ' + (i + 1));
             var ext = (/\.([a-z0-9]+)$/i.exec(xs.name || '') || [0, 'srt'])[1].toLowerCase();
-            s.appendChild(trackRow(xs.forced ? name + ' — só falas estrangeiras' : name,
-                'Arquivo .' + ext + (xs.forced ? ' · forçada' : ''),
+            s.appendChild(trackRow(xs.forced ? name + ' (solo parti in lingua straniera)' : name,
+                'File .' + ext + (xs.forced ? ' · forzati' : ''),
                 App.trackSel.text === (-2 - i), pick(function () { Player.selectText(-2 - i); })));
         });
     }
@@ -529,10 +529,10 @@ var PlayerUI = (function () {
         var dur = (rec && rec.duration) || durationOf(entry);
         var isCur = entry.file.fullPath === App.playingPath;
         var done = !!(rec && rec.done), pct = 0, sub;
-        if (isCur) { sub = 'Assistindo agora'; pct = pctOf(Player.getPosition(), Player.getDuration()); }
-        else if (done) { sub = (dur ? minutes(dur) + ' · ' : '') + 'Assistido'; pct = 100; }
+        if (isCur) { sub = 'In riproduzione'; pct = pctOf(Player.getPosition(), Player.getDuration()); }
+        else if (done) { sub = (dur ? minutes(dur) + ' · ' : '') + 'Visto'; pct = 100; }
         else if (rec && rec.position > 3000 && dur) {
-            sub = 'Parou em ' + fmtTime(rec.position) + ' · ' + minutes(dur - rec.position) + ' restantes';
+            sub = 'Fermo a ' + fmtTime(rec.position) + ' · ' + minutes(dur - rec.position) + ' rimanenti';
             pct = pctOf(rec.position, dur);
         } else { sub = minutes(dur); }
 
@@ -568,7 +568,7 @@ var PlayerUI = (function () {
             if (e.file.fullPath === App.playingPath) { curIdx = i; }
             el.epsRail.appendChild(epCard(e));
         });
-        el.epsSeason.textContent = curInfo.season ? '· Temporada ' + curInfo.season : '';
+        el.epsSeason.textContent = curInfo.season ? '· Stagione ' + curInfo.season : '';
         el.eps.hidden = false;
         Layers.open('episodes');
         pauseForPanel();
@@ -631,13 +631,13 @@ var PlayerUI = (function () {
         rs.gaveup = false;
         el.resume.classList.remove('gaveup');
         el.resumeRetry.hidden = true;
-        el.resumeStartLabel.textContent = 'Começar do início';
+        el.resumeStartLabel.textContent = 'Ricomincia dall’inizio';
         if (ev.dir > 0) {
-            fillResume(ev, 'Recuperando a reprodução', 'Pulando um trecho com problema do arquivo (' + ev.step + ' de ' + ev.total + ')…');
+            fillResume(ev, 'Ripristino la riproduzione', 'Salto un punto difettoso del file (' + ev.step + ' di ' + ev.total + ')…');
         } else {
-            fillResume(ev, 'Voltando para ' + fmtTime(ev.target),
-                ev.state === 'retry' ? 'Tentando de outro jeito (' + ev.step + ' de ' + ev.total + ')…'
-                                     : 'Seu ponto fica salvo mesmo se demorar.');
+            fillResume(ev, 'Torno a ' + fmtTime(ev.target),
+                ev.state === 'retry' ? 'Provo in un altro modo (' + ev.step + ' di ' + ev.total + ')…'
+                                     : 'Il punto resta salvato anche se ci vuole un po’.');
         }
         openResume();
     }
@@ -648,21 +648,21 @@ var PlayerUI = (function () {
         rs.gaveup = true;
         el.resume.classList.add('gaveup');
         el.resumeRetry.hidden = false;
-        fillResume(ev, 'Não consegui voltar para ' + fmtTime(ev.target),
-                   'O ponto continua salvo. Sem escolha, começa do início sozinho.');
+        fillResume(ev, 'Non riesco a tornare a ' + fmtTime(ev.target),
+                   'Il punto resta salvato. Se non scegli, riparte dall’inizio da solo.');
         var left = 5;
-        el.resumeStartLabel.textContent = 'Começar do início (' + left + ')';
+        el.resumeStartLabel.textContent = 'Ricomincia dall’inizio (' + left + ')';
         rs.countdown = setInterval(function () {
             left--;
             if (left <= 0) { chooseStart(); return; }
-            el.resumeStartLabel.textContent = 'Começar do início (' + left + ')';
+            el.resumeStartLabel.textContent = 'Ricomincia dall’inizio (' + left + ')';
         }, 1000);
         openResume();
     }
     function stopCountdown() {
         if (!rs.countdown) { return; }
         clearInterval(rs.countdown); rs.countdown = null;
-        el.resumeStartLabel.textContent = 'Começar do início';
+        el.resumeStartLabel.textContent = 'Ricomincia dall’inizio';
     }
 
     function hideResume() {
@@ -681,7 +681,7 @@ var PlayerUI = (function () {
         var keep = rs.gaveup;
         hideResume();
         Player.restart(keep);
-        UI.toast('Começando do início' + (keep ? ' - o ponto continua salvo.' : '.'));
+        UI.toast('Riparto dall’inizio' + (keep ? ', il punto resta salvato.' : '.'));
     }
     function chooseRetry() {
         hideResume();
@@ -760,8 +760,8 @@ var PlayerUI = (function () {
         el.back.innerHTML = Icons.svg('back', 28);
         el.btnRew.innerHTML = Icons.svg('rew10', 36, 1.8);
         el.btnFwd.innerHTML = Icons.svg('fwd10', 36, 1.8);
-        pill(el.btnEps, 'episodes', 'Episódios');
-        pill(el.btnTracks, 'tracks', 'Áudio e legendas');
+        pill(el.btnEps, 'episodes', 'Episodi');
+        pill(el.btnTracks, 'tracks', 'Audio e sottotitoli');
         $('skip-ic').innerHTML = Icons.svg('skip', 30);
         $('next-play-ic').innerHTML = Icons.svg('play', 26);
         $('p-resume-start-ic').innerHTML = Icons.svg('restart', 26);

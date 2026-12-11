@@ -31,17 +31,17 @@ var Catalog = (function () {
         var k = kindLabel(t);
         if (t.kind === 'filme') {
             var ep = Library.episodes(t)[0], r = ep ? ProgressStore.get(ep.path) : null;
-            if (r && r.done) { return k + ' · assistido'; }
-            if (r && r.position > 1000 && UI.validDur(r.duration)) { return k + ' · ' + fmtMinutes(r.duration - r.position) + ' restantes'; }
+            if (r && r.done) { return k + ' · visto'; }
+            if (r && r.position > 1000 && UI.validDur(r.duration)) { return k + ' · ' + fmtMinutes(r.duration - r.position) + ' rimanenti'; }
             var d = ep ? Library.epDuration(t, ep) : 0;
             return d ? k + ' · ' + fmtMinutes(d) : k;
         }
-        if (t.kind === 'colecao') { return k + ' · ' + p.total + ' filmes' + (p.watched ? ' · ' + p.watched + ' vistos' : ''); }
+        if (t.kind === 'colecao') { return k + ' · ' + p.total + ' film' + (p.watched ? ' · ' + p.watched + ' visti' : ''); }
         if (!p.lastUpdated) {
             var ns = Library.seasonsOf(t).length;
-            return k + ' · ' + (ns > 1 ? ns + ' temporadas' : 'não começado');
+            return k + ' · ' + (ns > 1 ? ns + ' stagioni' : 'da iniziare');
         }
-        return k + ' · ' + p.watched + ' de ' + p.total + ' vistos';
+        return k + ' · ' + p.watched + ' di ' + p.total + ' visti';
     }
     function pctOf(t, p) {
         if (t.kind === 'filme') {
@@ -68,7 +68,7 @@ var Catalog = (function () {
             var ia = a.p.lastUpdated && !a.p.allDone, ib = b.p.lastUpdated && !b.p.allDone;
             if (ia !== ib) { return ia ? -1 : 1; }               // em andamento primeiro
             if (ia) { return b.p.lastUpdated - a.p.lastUpdated; }
-            return a.name.localeCompare(b.name, 'pt');
+            return a.name.localeCompare(b.name, 'it');
         });
         return out;
     }
@@ -78,13 +78,13 @@ var Catalog = (function () {
         Options.open({
             title: x.name, sub: subOf(t, p), art: Meta.backdrop(t.key) || posterOf(t), pct: p.total > 1 ? p.pct : null,
             actions: [
-                { icon: 'info', label: t.kind === 'filme' ? 'Detalhes' : (t.kind === 'colecao' ? 'Ver filmes' : 'Ver episódios'),
+                { icon: 'info', label: t.kind === 'filme' ? 'Dettagli' : (t.kind === 'colecao' ? 'Vedi film' : 'Vedi episodi'),
                   run: function () { Screens.go('series', { key: t.key }); } },
-                p.next ? { icon: 'play', label: p.current ? 'Continuar' : 'Assistir',
+                p.next ? { icon: 'play', label: p.current ? 'Continua' : 'Guarda',
                   run: function () { openVideoByPath(p.next.path, savedPos(p.next.path)); } } : null,
                 p.allDone
-                    ? { icon: 'close', label: 'Marcar como não assistido', run: function () { Library.episodes(t).forEach(function (e) { ProgressStore.setDone(e.path, false); }); refresh(); } }
-                    : { icon: 'check', label: t.kind === 'filme' ? 'Marcar como assistido' : 'Marcar tudo como assistido',
+                    ? { icon: 'close', label: 'Segna come non visto', run: function () { Library.episodes(t).forEach(function (e) { ProgressStore.setDone(e.path, false); }); refresh(); } }
+                    : { icon: 'check', label: t.kind === 'filme' ? 'Segna come visto' : 'Segna tutto come visto',
                         run: function () { Library.episodes(t).forEach(function (e) { ProgressStore.setDone(e.path, true); }); refresh(); } }
             ]
         });
@@ -98,7 +98,7 @@ var Catalog = (function () {
         c.innerHTML =
             '<div class="poster-art" style="background:' + toneOf(t.name) + '">' +
                 '<img class="art-img" alt="">' +
-                (p.isNew ? '<span class="poster-new">NOVO EP</span>' : '') +
+                (p.isNew ? '<span class="poster-new">NUOVO EP</span>' : '') +
                 '<span class="poster-over">' + escapeHtml(x.name) + '</span>' +
                 '<div class="c16-bar"><i style="width:' + pctOf(t, p) + '%"></i></div>' +
             '</div>' +
@@ -117,7 +117,7 @@ var Catalog = (function () {
                      (c.hasAttribute('data-sort') && state.sort === 'recent');
             c.classList.toggle('on', on);
         });
-        sortChip.innerHTML = Icons.svg('sort', 22) + 'Recém-adicionados';
+        sortChip.innerHTML = Icons.svg('sort', 22) + 'Aggiunti di recente';
     }
 
     function render() {
@@ -126,7 +126,7 @@ var Catalog = (function () {
         el.grid.innerHTML = '';
         list.forEach(function (x) { el.grid.appendChild(card(x)); });
         el.empty.hidden = list.length > 0 || !Library.ready();
-        el.empty.textContent = Library.ready() ? 'Nenhum título com esses filtros.' : '';
+        el.empty.textContent = Library.ready() ? 'Nessun titolo con questi filtri.' : '';
     }
 
     function setFilter(c) {

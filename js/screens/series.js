@@ -27,9 +27,9 @@ var Series = (function () {
     }
     function shortCode(t, ep) {
         var code = Library.epCode(ep);
-        return Library.seasonsOf(t).length > 1 ? code : code.replace(/^T\d+ /, '');
+        return Library.seasonsOf(t).length > 1 ? code : code.replace(/^S\d+ /, '');
     }
-    function seasonLabel(s) { return s.num ? 'Temporada ' + s.num : 'Filmes'; }
+    function seasonLabel(s) { return s.num ? 'Stagione ' + s.num : 'Film'; }
     function seasonsList(t) {
         var by = {}, out = [];
         Library.seasonsOf(t).forEach(function (s) {
@@ -67,10 +67,10 @@ var Series = (function () {
             var d = Library.epDuration(t, Library.episodes(t)[0]);
             if (d) { parts.push(fmtMinutes(d).toUpperCase()); }
         } else if (t.kind === 'colecao') {
-            parts.push(Library.episodes(t).length + ' FILMES');
+            parts.push(Library.episodes(t).length + ' FILM');
         } else {
             var ns = seasonsList(t).length, ne = Library.episodes(t).length;
-            parts.push(ns > 1 ? ns + ' TEMPORADAS' : ne + (ne === 1 ? ' EPISÓDIO' : ' EPISÓDIOS'));
+            parts.push(ns > 1 ? ns + ' STAGIONI' : ne + (ne === 1 ? ' EPISODIO' : ' EPISODI'));
         }
         return parts.join(' · ');
     }
@@ -89,9 +89,9 @@ var Series = (function () {
 
         var chips = [], q = quality(t);
         if (q) { chips.push(q); }
-        if (hasSkip(t)) { chips.push('Pular abertura'); }
-        if (t.kind === 'filme') { if (p.allDone) { chips.push('Assistido'); } }
-        else if (p.total) { chips.push(p.watched + ' de ' + p.total + (t.kind === 'colecao' ? ' vistos' : ' assistidos')); }
+        if (hasSkip(t)) { chips.push('Salta sigla'); }
+        if (t.kind === 'filme') { if (p.allDone) { chips.push('Visto'); } }
+        else if (p.total) { chips.push(p.watched + ' di ' + p.total + ' visti'); }
         if (m && m.nota) { chips.push('★ ' + String(m.nota).replace('.', ',')); }
         el.chips.innerHTML = chips.map(function (c) { return '<span class="info-chip">' + escapeHtml(c) + '</span>'; }).join('');
 
@@ -100,19 +100,19 @@ var Series = (function () {
         var rec = p.current ? ProgressStore.get(p.current.path) : null;
         if (p.current && rec) {
             var rest = UI.validDur(rec.duration) ? ' · ' + fmtMinutes(rec.duration - rec.position) : '';
-            el.play.innerHTML = Icons.svg('play', 28) + (film || t.kind === 'colecao' && !p.current.e ? 'Continuar' : 'Continuar ' + shortCode(t, p.current)) + rest;
+            el.play.innerHTML = Icons.svg('play', 28) + (film || t.kind === 'colecao' && !p.current.e ? 'Continua' : 'Continua ' + shortCode(t, p.current)) + rest;
             el.play.onclick = function () { openVideoByPath(p.current.path, rec.position); };
         } else if (p.allDone || !p.next) {
             var ep0 = Library.episodes(t)[0];
-            el.play.innerHTML = Icons.svg('play', 28) + (p.allDone ? 'Assistir de novo' : 'Assistir');
+            el.play.innerHTML = Icons.svg('play', 28) + (p.allDone ? 'Guarda di nuovo' : 'Guarda');
             el.play.onclick = function () { if (ep0) { openVideoByPath(ep0.path, 0); } };
         } else {
-            el.play.innerHTML = Icons.svg('play', 28) + (film || t.kind === 'colecao' || p.next.e == null ? 'Assistir' : 'Assistir ' + shortCode(t, p.next));
+            el.play.innerHTML = Icons.svg('play', 28) + (film || t.kind === 'colecao' || p.next.e == null ? 'Guarda' : 'Guarda ' + shortCode(t, p.next));
             el.play.onclick = function () { openVideoByPath(p.next.path, savedPos(p.next.path)); };
         }
         // do inicio: so com algo em andamento
         el.restart.hidden = !(p.current && rec);
-        el.restart.innerHTML = Icons.svg('restart', 26) + 'Do início';
+        el.restart.innerHTML = Icons.svg('restart', 26) + 'Dall’inizio';
         el.restart.onclick = function () { if (p.current) { openVideoByPath(p.current.path, 0); } };
 
         // marcar visto: temporada (serie), filme, colecao inteira
@@ -120,11 +120,11 @@ var Series = (function () {
         var done = allDone(target);
         el.mark.innerHTML = Icons.svg(done ? 'close' : 'check', 28, 2.2);
         el.mark.classList.toggle('is-on', done);
-        var what = film ? 'o filme' : t.kind === 'colecao' ? 'a coleção' : 'a temporada ' + cur.season;
-        el.mark.setAttribute('aria-label', (done ? 'Desmarcar ' : 'Marcar ') + what + ' como vist' + (film ? 'o' : 'a'));
+        var what = film ? 'il film' : t.kind === 'colecao' ? 'la saga' : 'la stagione ' + cur.season;
+        el.mark.setAttribute('aria-label', (done ? 'Togli il visto a ' : 'Segna come vist' + (film ? 'o ' : 'a ')) + what);
         el.mark.onclick = function () {
             target.forEach(function (e) { ProgressStore.setDone(e.path, !done); });
-            UI.toast(done ? 'Marcação removida.' : (film ? 'Filme marcado como visto.' : t.kind === 'colecao' ? 'Coleção marcada como vista.' : 'Temporada ' + cur.season + ' marcada como vista.'));
+            UI.toast(done ? 'Segno rimosso.' : (film ? 'Film segnato come visto.' : t.kind === 'colecao' ? 'Saga segnata come vista.' : 'Stagione ' + cur.season + ' segnata come vista.'));
             refresh();
         };
     }
@@ -137,23 +137,23 @@ var Series = (function () {
             title: Library.epTitle(t, ep), sub: Library.displayName(t) + (ep.e != null ? ' · ' + Library.epCode(ep) : ''),
             art: ThumbsFolder.get(ep.name) || Meta.backdrop(t.key), pct: epPct(ep),
             actions: [
-                { icon: 'play', label: inProg ? 'Continuar de ' + fmtTime(r.position) : 'Assistir', run: function () { openVideoByPath(ep.path, savedPos(ep.path)); } },
-                inProg ? { icon: 'restart', label: 'Assistir do início', run: function () { openVideoByPath(ep.path, 0); } } : null,
+                { icon: 'play', label: inProg ? 'Continua da ' + fmtTime(r.position) : 'Guarda', run: function () { openVideoByPath(ep.path, savedPos(ep.path)); } },
+                inProg ? { icon: 'restart', label: 'Guarda dall’inizio', run: function () { openVideoByPath(ep.path, 0); } } : null,
                 r && r.done
-                    ? { icon: 'close', label: 'Marcar como não assistido', run: function () { ProgressStore.setDone(ep.path, false); refresh(); } }
-                    : { icon: 'check', label: 'Marcar como assistido', run: function () { ProgressStore.setDone(ep.path, true); refresh(); } }
+                    ? { icon: 'close', label: 'Segna come non visto', run: function () { ProgressStore.setDone(ep.path, false); refresh(); } }
+                    : { icon: 'check', label: 'Segna come visto', run: function () { ProgressStore.setDone(ep.path, true); refresh(); } }
             ]
         });
     }
 
     function epSub(t, ep, isCur) {
         var r = ProgressStore.get(ep.path), d = Library.epDuration(t, ep);
-        if (isCur && r && UI.validDur(r.duration)) { return 'Você parou aqui · ' + fmtMinutes(r.duration - r.position) + ' restantes'; }
+        if (isCur && r && UI.validDur(r.duration)) { return 'Ti sei fermato qui · ' + fmtMinutes(r.duration - r.position) + ' rimanenti'; }
         if (t.kind === 'colecao') {
             var f = Meta.film(t.key, ep.name);
-            return [f && f.ano, fmtMinutes(d), r && r.done ? 'Assistido' : ''].filter(Boolean).join(' · ');
+            return [f && f.ano, fmtMinutes(d), r && r.done ? 'Visto' : ''].filter(Boolean).join(' · ');
         }
-        return [fmtMinutes(d), r && r.done ? 'Assistido' : ''].filter(Boolean).join(' · ');
+        return [fmtMinutes(d), r && r.done ? 'Visto' : ''].filter(Boolean).join(' · ');
     }
 
     function renderEps(t) {
@@ -161,7 +161,7 @@ var Series = (function () {
         el.eps.hidden = false;
         var seasons = seasonsList(t);
         var multi = seasons.length > 1;
-        el.epsH.textContent = t.kind === 'colecao' ? 'Filmes' : 'Episódios';
+        el.epsH.textContent = t.kind === 'colecao' ? 'Film' : 'Episodi';
         el.seasonBtn.hidden = !multi;
         var s = seasons.filter(function (x) { return x.num === cur.season; })[0] || seasons[0];
         if (s) { cur.season = s.num; }
@@ -199,13 +199,13 @@ var Series = (function () {
     function chooseSeason(t) {
         var seasons = seasonsList(t);
         Options.open({
-            title: Library.displayName(t), sub: 'Escolha a temporada',
+            title: Library.displayName(t), sub: 'Scegli la stagione',
             art: Meta.backdrop(t.key), pct: null,
             actions: seasons.map(function (s) {
                 var done = allDone(s.eps);
                 return {
                     icon: s.num === cur.season ? 'check' : null,
-                    label: seasonLabel(s) + ' · ' + s.eps.length + ' episódios' + (done ? ' · vista' : ''),
+                    label: seasonLabel(s) + ' · ' + s.eps.length + ' episodi' + (done ? ' · vista' : ''),
                     run: function () {
                         cur.season = s.num;
                         renderInfo(t);              // o botao de marcar segue a temporada
@@ -221,7 +221,7 @@ var Series = (function () {
         var t = Library.get(cur.key);
         if (!t) {
             el.title.textContent = cur.key ? cur.key.split('/').pop() : '';
-            el.kicker.textContent = 'LENDO O HD…';
+            el.kicker.textContent = 'LEGGO IL DISCO…';
             el.text.textContent = ''; el.chips.innerHTML = ''; el.eps.hidden = true;
             return null;
         }
